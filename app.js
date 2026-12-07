@@ -354,6 +354,38 @@ views.propose = async (_, params) => {
   </form>`;
 };
 
+views.rules = async () => {
+  await loadMembers();
+  const n = [...state.members.values()].filter((m) => m.status === "active").length;
+  const voters = Math.max(n - 1, 1), need = Math.floor(voters / 2) + 1;
+  const sec = (title, items) => `<div class="card"><h2>${title}</h2><ul class="rules">${items.map((i) => `<li>${i}</li>`).join("")}</ul></div>`;
+  return `<div class="stack" style="max-width:720px;margin:0 auto">
+    <h1>Rules</h1>
+    ${sec("Proposals", [
+      "Any player can propose an aura <b>gain</b> or <b>loss</b> of any amount for any other player.",
+      "You can't propose for yourself.",
+      "Every proposal needs a reason, and you can attach up to 4 images as evidence.",
+      "The proposer or an admin can withdraw a proposal while it's still open.",
+    ])}
+    ${sec("Voting", [
+      "Every active player votes, <b>except the player the proposal is about</b>.",
+      "The proposer's own vote automatically counts as an approve.",
+      "A proposal <b>passes</b> as soon as <b>more than half</b> of the voters approve it.",
+      "It's <b>rejected</b> as soon as it can no longer pass. <b>A tie is a rejection.</b>",
+      "Votes are final: no changing your mind.",
+      "Players who join after a proposal was made don't vote on it.",
+      "Example: with 6 players, a proposal about Bob has 5 voters and needs 3 approvals.",
+      `Right now there are <b>${n}</b> players, so each proposal has ${voters} voter${voters === 1 ? "" : "s"} and needs <b>${need}</b> approval${need === 1 ? "" : "s"}.`,
+    ])}
+    ${sec("Points", [
+      "Everyone starts at 0 aura.",
+      "Points change <b>only</b> when a proposal passes, and they apply instantly.",
+      "Nobody can edit points directly, <b>admins included</b>.",
+      "Aura can go negative.",
+    ])}
+  </div>`;
+};
+
 views.notifications = async () => {
   const { data, error } = await sb.from("notifications").select("*").order("created_at", { ascending: false }).limit(100);
   if (error) throw error;
@@ -404,7 +436,7 @@ views.admin = async () => {
 
 // ------------------------------------------------------------------ router
 const PUBLIC = new Set(["login", "register", "forgot"]);
-const LIVE = new Set(["dashboard", "leaderboard", "member", "proposals", "proposal", "notifications", "admin"]);
+const LIVE = new Set(["rules", "dashboard", "leaderboard", "member", "proposals", "proposal", "notifications", "admin"]);
 let renderSeq = 0;
 
 function parseRoute() {

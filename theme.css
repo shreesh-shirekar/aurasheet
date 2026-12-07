@@ -43,3 +43,11 @@ input:focus, select:focus, textarea:focus { box-shadow: 0 0 0 3px rgba(245, 166,
 .toast.err { background: #3a1a17; }
 .drop:hover { border-color: var(--accent); }
 ::selection { background: rgba(245, 166, 35, .35); }
+.rules { margin: 0; padding-left: 0; list-style: none; }
+.rules li { position: relative; padding: 9px 0 9px 22px; border-bottom: 1px solid var(--line); line-height: 1.5; }
+.rules li:last-child { border-bottom: 0; }
+.rules li::before { content: ""; position: absolute; left: 4px; top: 17px; width: 7px; height: 7px; background: var(--accent); }
+.rules b { color: var(--text); }
+@media (max-width: 760px) {
+  .topbar, .nav { background: rgba(6, 6, 7, .97) !important; }
+}
