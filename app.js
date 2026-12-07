@@ -1,6 +1,6 @@
 // AuraSheet front end. Plain ES modules, no build step, runs on GitHub Pages.
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js?v=202612071453";
 
 const $app = document.getElementById("app");
 const configured = !SUPABASE_URL.includes("YOUR-PROJECT") && !SUPABASE_ANON_KEY.startsWith("YOUR-");
@@ -523,7 +523,7 @@ function pushStatus() {
 }
 
 async function swReg() {
-  return navigator.serviceWorker.register("./sw.js");
+  return navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" });
 }
 
 async function refreshPushState() {
