@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AuraSheet: generate push keys</title><link rel="stylesheet" href="../styles.css"></head>
+<body><main class="stack" style="max-width:720px">
+<h1>Generate push notification keys</h1>
+<p class="muted">Runs entirely in your browser; nothing is sent anywhere. Copy each value into Supabase as described in README step 5, then close this page.</p>
+<button class="btn primary" id="go">Generate</button>
+<div id="out" class="stack"></div>
+</main>
+<script>
+document.getElementById("go").onclick = async () => {
+  const kp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+  const jwk = await crypto.subtle.exportKey("jwk", kp.privateKey);
+  const secret = [...crypto.getRandomValues(new Uint8Array(24))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const box = (label, val) => `<div class="card"><label>${label}</label><textarea readonly rows="3" onclick="this.select()">${val}</textarea></div>`;
+  document.getElementById("out").innerHTML =
+    box("VAPID_PRIVATE_JWK (Edge Function secret)", JSON.stringify({ kty: jwk.kty, crv: jwk.crv, x: jwk.x, y: jwk.y, d: jwk.d })) +
+    box("PUSH_SECRET (Edge Function secret, and in the SQL below)", secret) +
+    box("SQL to run once (replace YOUR-PROJECT-REF)", `insert into private.config (key, value) values\n  ('push_function_url', 'https://YOUR-PROJECT-REF.supabase.co/functions/v1/push'),\n  ('push_secret', '${secret}')\non conflict (key) do update set value = excluded.value;`);
+};
+</script></body></html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>AuraSheet</title>
+  <meta name="description" content="Track everyone's aura. Propose gains and losses, vote, climb the leaderboard.">
+  <meta name="theme-color" content="#120d1f">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar" id="topbar" hidden>
+    <a class="brand" href="#/"><img src="icons/icon-192.png" alt=""><span>AuraSheet</span></a>
+    <nav class="nav" id="nav">
+      <a href="#/" data-route="dashboard"><span class="ico">◎</span><span>Home</span></a>
+      <a href="#/leaderboard" data-route="leaderboard"><span class="ico">♛</span><span>Board</span></a>
+      <a href="#/propose" data-route="propose" class="nav-cta"><span class="ico">＋</span><span>Propose</span></a>
+      <a href="#/proposals" data-route="proposals"><span class="ico">⚖</span><span>Votes</span><b class="badge" id="vote-badge" hidden></b></a>
+      <a href="#/notifications" data-route="notifications"><span class="ico">🔔</span><span>Alerts</span><b class="badge" id="notif-badge" hidden></b></a>
+    </nav>
+    <a class="me-link" href="#/profile" id="me-link" title="Your profile"></a>
+  </header>
+  <main id="app"><div class="loading">Loading…</div></main>
+  <div id="toasts" aria-live="polite"></div>
+  <div id="lightbox" hidden><img alt=""></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
