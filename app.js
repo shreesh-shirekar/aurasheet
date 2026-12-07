@@ -520,7 +520,20 @@ async function enablePush() {
   const reg = await swReg();
   await navigator.serviceWorker.ready;
   let sub = await reg.pushManager.getSubscription();
-  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(publicKey) });
+  if (!sub) {
+    try {
+      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(publicKey) });
+    } catch (e) {
+      // AbortError "push service error" = the browser itself can't reach its push service.
+      if (e?.name === "AbortError") {
+        const brave = navigator.brave && (await navigator.brave.isBrave().catch(() => false));
+        throw new Error(brave
+          ? "Brave blocks push by default: open brave://settings/privacy, turn on \"Use Google services for push messaging\", restart Brave, then try again"
+          : "This browser couldn't reach its push service. Try Chrome, Edge, Firefox or Safari");
+      }
+      throw e;
+    }
+  }
   const j = sub.toJSON();
   const { error } = await sb.rpc("save_push_subscription", { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth });
   if (error) throw error;
